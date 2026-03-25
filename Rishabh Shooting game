@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rishabh Shooting Game 🎯</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #0f2027, #2c5364);
+        color: white;
+    }
+
+    #ui {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 20px;
+        z-index: 10;
+    }
+
+    #gameOver {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        display: none;
+    }
+
+    button {
+        padding: 12px 20px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        background: #ff5722;
+        color: white;
+        cursor: pointer;
+    }
+
+    canvas {
+        display: block;
+    }
+</style>
+</head>
+
+<body>
+
+<div id="ui">Score: <span id="score">0</span></div>
+
+<div id="gameOver">
+    <h1>Game Over 🎯</h1>
+    <button onclick="restartGame()">Restart</button>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let score = 0;
+let targets = [];
+let gameRunning = true;
+
+// Target class
+class Target {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = -30;
+        this.radius = 20 + Math.random() * 10;
+        this.speed = 2 + Math.random() * 3;
+        this.color = `hsl(${Math.random()*360}, 70%, 50%)`;
+    }
+
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.closePath();
+    }
+
+    update() {
+        this.y += this.speed;
+        if (this.y > canvas.height) {
+            endGame();
+        }
+        this.draw();
+    }
+}
+
+// Spawn targets
+function spawnTarget() {
+    if (gameRunning) {
+        targets.push(new Target());
+    }
+}
+
+// Game loop
+function animate() {
+    if (!gameRunning) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    targets.forEach((target, index) => {
+        target.update();
+    });
+
+    requestAnimationFrame(animate);
+}
+
+// Shooting
+canvas.addEventListener("click", function(e) {
+    const x = e.clientX;
+    const y = e.clientY;
+
+    targets.forEach((target, index) => {
+        const dist = Math.hypot(target.x - x, target.y - y);
+        if (dist < target.radius) {
+            targets.splice(index, 1);
+            score++;
+            document.getElementById("score").innerText = score;
+        }
+    });
+});
+
+// End game
+function endGame() {
+    gameRunning = false;
+    document.getElementById("gameOver").style.display = "block";
+}
+
+// Restart
+function restartGame() {
+    score = 0;
+    targets = [];
+    gameRunning = true;
+    document.getElementById("score").innerText = score;
+    document.getElementById("gameOver").style.display = "none";
+    animate();
+}
+
+// Start
+setInterval(spawnTarget, 800);
+animate();
+</script>
+
+</body>
+</html>
